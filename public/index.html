@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Hemma</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23ffb547' d='M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2Zm-3 18h6v1a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-1Z'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="title">
+      <h1>Hemma</h1>
+      <span id="summary" class="summary"></span>
+      <span id="mockBadge" class="badge" hidden>Testläge</span>
+    </div>
+    <div class="actions">
+      <button id="allOff" class="btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.3 7.3a8 8 0 1 0 11.4 0"/></svg>
+        <span>Släck allt</span>
+      </button>
+      <button id="editToggle" class="btn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM14 6l4 4"/></svg>
+        <span>Redigera</span>
+      </button>
+    </div>
+  </header>
+
+  <nav id="rooms" class="rooms" aria-label="Rum"></nav>
+  <div id="banners" class="banners" aria-live="polite"></div>
+
+  <main id="stage" class="stage">
+    <div id="map" class="map" hidden>
+      <img id="plan" alt="Planlösning" draggable="false">
+      <div id="pools" class="pools" aria-hidden="true"></div>
+      <div id="markers" class="markers"></div>
+    </div>
+
+    <section id="empty" class="empty" hidden>
+      <div class="empty-card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 12h7v8M10 4v5M14 12h7M14 12v-3"/></svg>
+        <h2>Lägg in din planlösning</h2>
+        <p>Ladda upp en bild av lägenheten, till exempel från mäklarannonsen eller en skiss. Sedan drar du ut lamporna och TV:n där de står.</p>
+        <label class="btn primary">
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="planInput" hidden>
+          Välj bild
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <div id="tray" class="tray" hidden></div>
+  <p id="hint" class="hint">Tryck för att tända och släcka · Håll inne för fler val</p>
+
+  <!-- Redigeringsläge -->
+  <aside id="editor" class="editor" hidden aria-label="Redigera karta">
+    <div class="editor-head">
+      <h2>Redigera karta</h2>
+      <button id="editDone" class="btn primary" type="button">Klar</button>
+    </div>
+    <div class="editor-section">
+      <h3>Planlösning</h3>
+      <div class="row">
+        <label class="btn">
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="planInput" hidden>
+          Byt bild
+        </label>
+        <button id="resetPlan" class="btn" type="button" hidden>Återställ</button>
+        <label class="check">
+          <input type="checkbox" id="darkPlan"> Mörk karta
+        </label>
+      </div>
+    </div>
+    <div class="editor-section">
+      <h3>Enheter</h3>
+      <p class="muted small">Dra en enhet till rätt plats på kartan, eller tryck för att lägga den i mitten. Dra i ikonerna på kartan för att flytta dem.</p>
+      <ul id="deviceList" class="device-list"></ul>
+    </div>
+  </aside>
+
+  <!-- Kontrollpanel -->
+  <div id="scrim" class="scrim" hidden></div>
+  <section id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div>
+        <h2 id="sheetTitle"></h2>
+        <p id="sheetSub" class="muted"></p>
+      </div>
+      <button id="sheetClose" class="icon-btn" type="button" aria-label="Stäng">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="sheetBody" class="sheet-body"></div>
+  </section>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

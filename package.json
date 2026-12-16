@@ -1,0 +1,22 @@
+{
+  "name": "lagenhetskarta",
+  "version": "1.0.0",
+  "description": "Interaktiv karta över lägenheten för att styra IKEA-lampor och Samsung-TV",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "mock": "node server.js --mock",
+    "setup": "node setup.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "dirigera": "^2.1.0",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "ws": "^8.23.2"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}
