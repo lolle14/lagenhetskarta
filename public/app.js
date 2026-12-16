@@ -91,7 +91,7 @@ const devices = () => [...state.devices.values()].sort((a, b) => a.name.localeCo
 
 function describe(d) {
   if (!d.reachable) return 'Går inte att nå';
-  if (d.type === 'tv') return d.state.on ? 'På' : 'Av';
+  if (d.type === 'tv') return d.state.on ? (d.state.app ? `På · ${d.state.app}` : 'På') : 'Av';
   if (!d.state.on) return 'Av';
   return d.type === 'light' && d.state.brightness != null ? `På · ${d.state.brightness} %` : 'På';
 }
@@ -221,7 +221,7 @@ function renderSummary() {
   const on = lights.filter((d) => d.state.on).length;
   const tv = devices().find((d) => d.type === 'tv');
   let text = !lights.length ? '' : on ? `${on} av ${lights.length} lampor tända` : 'Alla lampor släckta';
-  if (tv?.state.on) text += `${text ? ' · ' : ''}${tv.name} på`;
+  if (tv?.state.on) text += `${text ? ' · ' : ''}${tv.name} på${tv.state.app ? `: ${tv.state.app}` : ''}`;
   $('#summary').textContent = text;
   $('#allOff').disabled = !devices().some((d) => isSwitchable(d) && d.state.on);
   renderRooms();
@@ -571,6 +571,10 @@ const k = (key, label, extra = '') => `<button class="rbtn" type="button" data-k
 function tvTemplate(d) {
   return `
     <button class="rbtn power-btn" type="button" id="tvPower"></button>
+    <div class="now-on" id="tvNow" aria-live="polite">
+      <span class="now-on-label">Nu på TV:n</span>
+      <strong id="tvNowApp"></strong>
+    </div>
     <div class="remote" id="remote">
       <div class="dpad">
         <span></span>${k('KEY_UP', 'Upp')}▲</button><span></span>
@@ -617,6 +621,12 @@ function updateTv(d) {
   p.disabled = !on && d.capabilities?.wake === false;
   if (p.disabled) p.textContent = 'Kan inte slås på (MAC-adress saknas)';
   $('#remote').classList.toggle('off', !on);
+
+  const app = on ? d.state.app : null;
+  $('#tvNow').classList.toggle('known', !!app);
+  $('#tvNowApp').textContent = !on ? 'TV:n är avstängd'
+    : app || 'TV-kanal, HDMI eller annan app';
+  for (const b of $$('#remote [data-app]')) b.setAttribute('aria-pressed', String(b.dataset.app === app));
 }
 
 const TV_KEYS = { ArrowUp: 'KEY_UP', ArrowDown: 'KEY_DOWN', ArrowLeft: 'KEY_LEFT', ArrowRight: 'KEY_RIGHT', Enter: 'KEY_ENTER', Backspace: 'KEY_RETURN' };

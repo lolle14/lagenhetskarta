@@ -61,6 +61,25 @@ export async function fetchTvInfo(ip) {
 }
 
 /**
+ * Tar reda på vilken av de kända apparna som syns på skärmen just nu.
+ * TV:n svarar per app med `visible: true` för den som ligger överst.
+ * Ger null om ingen av dem syns (t.ex. TV-kanal, HDMI eller en okänd app).
+ */
+export async function fetchVisibleApp(ip, apps) {
+  const results = await Promise.all(apps.map(async (a) => {
+    try {
+      const res = await fetch(`http://${ip}:8001/api/v2/applications/${a.appId}`, { signal: AbortSignal.timeout(2000) });
+      if (!res.ok) return null;
+      const info = await res.json();
+      return info.visible ? a.name : null;
+    } catch {
+      return null;
+    }
+  }));
+  return results.find(Boolean) || null;
+}
+
+/**
  * Öppnar en anslutning och väntar på 'ms.channel.connect'. Första gången visas
  * en "Tillåt"-ruta på TV:n, och då kommer en token i svaret.
  */
@@ -117,7 +136,7 @@ export class SamsungAdapter extends EventEmitter {
     this.id = 'samsung:tv';
     this.ws = null;
     this.connecting = null;
-    this.state = { on: false };
+    this.state = { on: false, app: null };
     this.reachable = false;
     this.pollTimer = null;
   }
@@ -132,8 +151,12 @@ export class SamsungAdapter extends EventEmitter {
     this.ws?.terminate();
   }
 
+  apps() {
+    return this.cfg.apps?.length ? this.cfg.apps : DEFAULT_APPS;
+  }
+
   device() {
-    const apps = this.cfg.apps?.length ? this.cfg.apps : DEFAULT_APPS;
+    const apps = this.apps();
     return {
       id: this.id,
       type: 'tv',
@@ -158,7 +181,8 @@ export class SamsungAdapter extends EventEmitter {
     } catch {
       on = false;
     }
-    this.setState({ on });
+    const app = on ? await fetchVisibleApp(this.cfg.ip, this.apps()) : null;
+    this.setState({ on, app });
     if (!on && this.ws) { this.ws.terminate(); this.ws = null; }
   }
 
@@ -213,7 +237,7 @@ export class SamsungAdapter extends EventEmitter {
           setTimeout(() => this.poll(), 9000);
         } else if (!wantOn && this.state.on) {
           await this.sendKey('KEY_POWER');
-          this.setState({ on: false });
+          this.setState({ on: false, app: null });
           setTimeout(() => this.poll(), 4000);
         }
         break;
@@ -222,12 +246,13 @@ export class SamsungAdapter extends EventEmitter {
         if (!ALLOWED_KEYS.has(action.value)) throw new Error(`Tangenten ${action.value} är inte tillåten`);
         if (!this.state.on) throw new Error('TV:n är avstängd');
         await this.sendKey(action.value);
+        // Hem, Tillbaka och Källa kan byta det som visas.
+        if (['KEY_HOME', 'KEY_RETURN', 'KEY_SOURCE', 'KEY_EXIT', 'KEY_ENTER'].includes(action.value)) setTimeout(() => this.poll(), 1500);
         break;
       }
       case 'app': {
         if (!this.state.on) throw new Error('TV:n är avstängd');
-        const apps = this.cfg.apps?.length ? this.cfg.apps : DEFAULT_APPS;
-        const app = apps.find((a) => a.name === action.value);
+        const app = this.apps().find((a) => a.name === action.value);
         if (!app) throw new Error(`Okänd app: ${action.value}`);
         await this.send({
           method: 'ms.channel.emit',
@@ -237,6 +262,8 @@ export class SamsungAdapter extends EventEmitter {
             data: { appId: app.appId, action_type: app.type === 2 ? 'DEEP_LINK' : 'NATIVE_LAUNCH' },
           },
         });
+        // Visa den nya appen direkt i stället för att vänta på nästa koll.
+        setTimeout(() => this.poll(), 2500);
         break;
       }
       default:

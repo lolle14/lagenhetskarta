@@ -277,6 +277,14 @@ input[type="range"]:disabled { opacity: .4; }
 .power-btn.off { background: var(--tv); color: #06142b; border-color: transparent; }
 .apps { display: flex; flex-wrap: wrap; gap: 8px; }
 .apps .rbtn { height: 38px; border-radius: 999px; }
+.apps .rbtn[aria-pressed="true"] { background: var(--tv); color: #06142b; border-color: transparent; }
+.now-on {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding: 12px 14px; border-radius: 14px; background: var(--surface-2); font-size: 14px;
+}
+.now-on-label { color: var(--muted); flex: none; }
+.now-on strong { font-weight: 500; color: var(--muted); text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.now-on.known strong { color: var(--tv); font-weight: 600; font-size: 16px; }
 
 /* ---------- Toast ---------- */
 .toast {
