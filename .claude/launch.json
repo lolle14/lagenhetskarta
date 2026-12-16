@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "lagenhetskarta-mock",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "mock"],
+      "port": 3000
+    }
+  ]
+}
