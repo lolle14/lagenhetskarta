@@ -15,11 +15,12 @@ export const ALLOWED_KEYS = new Set([
 ]);
 
 // Används om installerade appar inte har hämtats från TV:n med `npm run setup`.
+// ID:n gäller TV-apparater från 2020 och senare (Netflix och Prime Video har andra ID:n på äldre).
 export const DEFAULT_APPS = [
-  { name: 'Netflix', appId: '11101200001', type: 2 },
+  { name: 'Netflix', appId: '3201907018807', type: 2 },
   { name: 'YouTube', appId: '111299001912', type: 2 },
   { name: 'Disney+', appId: '3201901017640', type: 2 },
-  { name: 'Prime Video', appId: '3201512006785', type: 2 },
+  { name: 'Prime Video', appId: '3201910019365', type: 2 },
   { name: 'Spotify', appId: '3201606009684', type: 2 },
   { name: 'Apple TV', appId: '3201807016597', type: 2 },
 ];
